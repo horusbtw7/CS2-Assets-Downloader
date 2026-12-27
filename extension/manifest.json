@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "FACEIT Avatar Downloader",
+  "version": "1.1.0",
+  "description": "Save the ten player avatars from the current FACEIT CS2 scoreboard by nickname in a uniquely named lobby folder.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "host_permissions": [
+    "https://distribution.faceit-cdn.net/*",
+    "https://assets.faceit-cdn.net/*"
+  ],
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
+  "action": {
+    "default_title": "Download FACEIT player avatars",
+    "default_icon": { "16": "16.png", "32": "32.png", "48": "48.png" }
+  }
+}

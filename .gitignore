@@ -1,0 +1,19 @@
+# Chrome packaging and local credentials
+*.zip
+*.crx
+*.pem
+*.key
+.env
+.env.*
+
+# Local tests and downloads
+node_modules/
+trial-*/
+playwright-report/
+test-results/
+*.log
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
