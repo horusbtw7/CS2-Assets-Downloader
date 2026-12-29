@@ -15,19 +15,21 @@ export function filename(name) {
   return /^(con|nul|aux|prn|com\d|lpt\d)(\.|$)/i.test(stem) ? '_' + stem : stem;
 }
 
-export function lobbyFolder(match, teams = [], rows = []) {
-  const shortId = match.match(/^\d+-([\da-f]{8})/i)?.[1] || match.slice(-8);
-  const clean = s => {
-    try {
-      return filename(s).replace(/\s+/g, '_').replace(/_+/g, '_').slice(0, 32).replace(/[. ]+$/g, '');
-    } catch { return ''; }
+// Chrome resolves this single relative folder against the user's download root.
+export function matchFolder(match, teams, rows, started, token = crypto.randomUUID()) {
+  const clean = name => {
+    try { return filename(name).replace(/\s+/g,' ').slice(0,34).trim(); }
+    catch { return ''; }
   };
-  const validTeams = (Array.isArray(teams) ? teams : []).map(clean).filter(Boolean);
-  if (validTeams.length === 2 && validTeams[0].toLowerCase() !== validTeams[1].toLowerCase()) {
-    return 'FACEIT/' + validTeams[0] + '_vs_' + validTeams[1] + '_' + shortId;
-  }
-  const first = rows?.[0]?.name ? clean(rows[0].name) : '';
-  return 'FACEIT/' + (first ? first + '_lobby_' + shortId : 'lobby_' + shortId);
+  const pair = teams.map(clean).filter(Boolean);
+  const label = pair.length === 2 && pair[0].toLowerCase() !== pair[1].toLowerCase()
+    ? pair.join(' vs ')
+    : (clean(rows[0]?.name) || 'Match') + ' lobby ' + match.split('-')[1];
+  const d = new Date(started);
+  const pad = v => String(v).padStart(2,'0');
+  const date = [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+  const time = [d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join('-');
+  return label + ' - ' + date + ' ' + time + ' ' + token.slice(0,6);
 }
 
 // Strip CDN resize parameters first. Keep the largest advertised variant as a fallback.
@@ -61,7 +63,7 @@ function format(bytes) {
   throw new Error('invalid image');
 }
 
-async function readImage(url) {
+export async function readImage(url, allowVector = false) {
   const response = await fetch(url, {
     credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
     signal: AbortSignal.timeout(12000)
@@ -71,6 +73,28 @@ async function readImage(url) {
   if (+response.headers.get('content-length') > limit) throw new Error('image over 16 MB');
   const blob = await response.blob();
   if (blob.size > limit) throw new Error('image over 16 MB');
+  // Only static SVG artwork from allowlisted HLTV image paths is accepted.
+  // Keep its original bytes. Reject active content and external references.
+  if (allowVector && (blob.type.includes('svg') || /\.svg(?:\?|$)/i.test(url))) {
+    const xml = (await blob.text()).replace(/<!--[\s\S]*?-->/g,'').trim().replace(/^<\?xml\s+[^?]*\?>\s*/i,'');
+    if (/^<svg[\s>]/i.test(xml)) {
+      if (!/(?:<\/svg\s*>|\/>)\s*$/i.test(xml)) throw new Error('incomplete SVG');
+      const tags = xml.matchAll(/<\s*([\w:-]+)/g);
+      for (const [,tag] of tags) {
+        if (!/^(?:svg|g|path|circle|ellipse|line|rect|polygon|polyline|use|defs|style|title|desc|metadata|symbol|text|tspan|linearGradient|radialGradient|stop|pattern|clipPath|mask|filter|fe[A-Za-z]+)$/i.test(tag))
+          throw new Error('unsupported SVG element');
+      }
+      if (/<[?!]|<\s*[\w-]+:|<\s*(?:script|foreignObject|a|iframe|image|animate\w*|set|embed|object|audio|video)\b|\s(?:on\w+|xml:base)\s*=|(?:href|src)\s*=\s*["'](?!#)|@import|url\s*\(\s*["']?(?!#|["']#)|&#|javascript:/i.test(xml))
+        throw new Error('unsupported SVG content');
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(new Error('image read failed'));
+        reader.readAsDataURL(blob.slice(0,blob.size,'image/svg+xml'));
+      });
+      return {data,ext:'svg'};
+    }
+  }
   const ext = format(new Uint8Array(await blob.slice(0, 16).arrayBuffer()));
   const bitmap = await createImageBitmap(blob).catch(() => { throw new Error('unreadable image'); });
   const {width,height} = bitmap;
@@ -84,7 +108,7 @@ async function readImage(url) {
     reader.onerror = () => reject(new Error('image read failed'));
     reader.readAsDataURL(blob.slice(0, blob.size, mime));
   });
-  return { data, ext };
+  return { data, ext, width, height };
 }
 
 export async function getAvatar(sources) {

@@ -1,17 +1,35 @@
 {
   "manifest_version": 3,
-  "name": "FACEIT Avatar Downloader",
-  "version": "1.1.0",
-  "description": "Save the ten player avatars from the current FACEIT CS2 scoreboard by nickname in a uniquely named lobby folder.",
-  "permissions": ["activeTab", "scripting", "downloads"],
+  "name": "Match Downloader · FACEIT & HLTV",
+  "version": "4.0.0",
+  "description": "Download FACEIT avatars or HLTV lineup portraits, team logos and player flags into a new match folder.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads"
+  ],
   "host_permissions": [
     "https://distribution.faceit-cdn.net/*",
-    "https://assets.faceit-cdn.net/*"
+    "https://assets.faceit-cdn.net/*",
+    "https://img-cdn.hltv.org/*"
   ],
-  "background": { "service_worker": "worker.js", "type": "module" },
-  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "16.png",
+    "32": "32.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
   "action": {
-    "default_title": "Download FACEIT player avatars",
-    "default_icon": { "16": "16.png", "32": "32.png", "48": "48.png" }
+    "default_popup": "popup.html",
+    "default_title": "Match Downloader · FACEIT & HLTV",
+    "default_icon": {
+      "16": "16.png",
+      "32": "32.png",
+      "48": "48.png"
+    }
   }
 }

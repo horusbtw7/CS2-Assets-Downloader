@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Match Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM3 11h18"/></symbol>
+    <symbol id="issue" viewBox="0 0 24 24"><path d="M12 5v9m0 4v1"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="board" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20m-10 0v11M6 14h2m8 0h2"/></symbol>
+  </svg>
+  <section id="chooser">
+    <div class="brand"><img class="cs2" src="cs2.png" alt="CS2">Match Downloader</div>
+    <div class="choices">
+      <button id="faceit">
+        <img src="faceit.svg" class="site" alt="">
+        <b>FACEIT</b><span>Player avatars</span>
+        <svg class="arrow"><use href="#next"/></svg>
+      </button>
+      <button id="hltv">
+        <img src="hltv.png" class="site" alt="">
+        <b>HLTV</b><span>Portraits, logos &amp; flags</span>
+        <svg class="arrow"><use href="#next"/></svg>
+      </button>
+    </div>
+  </section>
+  <header hidden>
+    <button id="back" title="Choose site" class="square" aria-label="Choose site"><svg><use href="#next"/></svg></button>
+    <img id="siteMark" alt="">
+    <h1><strong>FACEIT</strong> Avatar Downloader</h1>
+    <button id="quick" class="subtle"><svg><use href="#bolt"/></svg>Save all</button>
+    <button id="reload" class="square" title="Refresh roster" aria-label="Refresh roster"><svg><use href="#refresh"/></svg></button>
+  </header>
+  <main hidden>
+    <div id="filters" hidden>
+      <button data-filter="all">All</button>
+      <button data-filter="logo">Logos</button>
+      <button data-filter="portrait">Portraits</button>
+      <button data-filter="flag">Flags</button>
+    </div>
+    <section id="empty" role="status">
+      <div class="emblem"><svg><use href="#board"/></svg></div>
+      <h2>Reading scoreboard…</h2>
+      <p>Looking for both teams on this tab.</p>
+      <button class="subtle" id="again" hidden>Try again</button>
+      <button class="primary" id="stats" hidden>Open scoreboard</button>
+    </section>
+    <div id="roster" hidden></div>
+  </main>
+  <footer hidden>
+    <div class="info" aria-live="polite">
+      <strong id="status"></strong>
+      <button id="secondary"></button>
+      <progress hidden></progress>
+    </div>
+    <button class="primary" id="save"></button>
+  </footer>
+  <dialog id="failures">
+    <button class="square dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2>Unsaved files</h2>
+    <ul></ul>
+    <p>Retry after the images load. Missing images cannot be saved.</p>
+  </dialog>
+  <dialog id="preview">
+    <button class="square dismiss" aria-label="Close preview"><svg><use href="#close"/></svg></button>
+    <img alt="">
+    <section>
+      <div><h2></h2><p></p></div>
+      <button class="primary" id="single"><svg><use href="#down"/></svg>Download</button>
+    </section>
+  </dialog>
+  <template id="card">
+    <div class="card">
+      <button class="pick" aria-pressed="true">
+        <span class="photo">
+          <svg class="fallback"><use href="#person"/></svg>
+          <img alt="" hidden>
+          <span class="check"><svg><use href="#tick"/></svg></span>
+        </span>
+        <span class="name"></span>
+      </button>
+      <button class="zoom square" hidden><svg><use href="#zoom"/></svg></button>
+    </div>
+  </template>
+</body>
+</html>

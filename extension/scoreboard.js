@@ -66,6 +66,26 @@ export async function readScoreboard(match) {
     return '';
   }
 
+  // Associate scores only when each team has an explicitly labelled score.
+  // Kills, ratings, map counts and the table order are not a scoreboard.
+  function teamScores(teams) {
+    if (teams.length !== 2 || !teams.every(Boolean) || teams[0] === teams[1]) return;
+    const scores = teams.map(team => {
+      const values = new Set();
+      for (const el of document.querySelectorAll('[data-testid="team-score"], [data-testid="round-score"], [aria-label="Team score" i]')) {
+        if (!el.getClientRects().length || el.closest('table,[role="table"]')) continue;
+        const score = el.innerText.trim();
+        if (!/^\d{1,2}$/.test(score)) continue;
+        const block = el.closest('[data-team],section,header') || el.parentElement;
+        const names = block.innerText.split(/\s*\n\s*/);
+        const matches = teams.filter(name => block.dataset.team === name || names.includes(name));
+        if (matches.length === 1 && matches[0] === team) values.add(score);
+      }
+      return values.size === 1 ? [...values][0] : undefined;
+    });
+    if (scores.every(s => s !== undefined)) return scores;
+  }
+
   // Only first cells of stat rows qualify. The team summary, header, highlight
   // cards and off-table profiles can all have the very same avatar markup.
   function scan() {
@@ -102,7 +122,10 @@ export async function readScoreboard(match) {
     const valid = groups.length === 1 && rows.length === 10 ||
       groups.length === 2 && groups.every(team => team.length === 5);
     if (valid && rows.every(p => p.name) && new Set(rows.map(p => p.name.toLowerCase())).size === 10) {
-      if (pass >= 5 || rows.every(p => p.sources.length)) return { rows, teams: result.teams };
+      if (pass >= 5 || rows.every(p => p.sources.length)) {
+        const teams = groups.length === 2 ? result.teams : [];
+        return { rows, teams, scores: teamScores(teams) };
+      }
     }
     if (pass < 16) await new Promise(resolve => setTimeout(resolve, 300));
   }
